@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModelCompose)
 
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.runtime.livedata)
 
     debugImplementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
