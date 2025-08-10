@@ -27,6 +27,7 @@ import org.koin.test.KoinTest
 import org.koin.test.inject // Lazy inject Koin components
 import org.koin.test.mock.MockProvider
 import org.koin.test.mock.declareMock // Declare a mock for a Koin definition
+import kotlin.test.expect
 
 @ExperimentalCoroutinesApi
 class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
@@ -68,54 +69,82 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
                 beforeTest {
                     savedStateHandle = SavedStateHandle()
                     mockTodoDao = declareMock<TodoDao>()
-
-                    viewModel = ToDoViewModel(mockTodoDao, savedStateHandle)
                 }
 
-                context("when the DAO returns an empty list") {
+                context("when there is no prior saved state data") {
 
                     beforeTest {
-                        every { mockTodoDao.getAllTodos() } returns flowOf(emptyList())
+                        viewModel = ToDoViewModel(mockTodoDao, savedStateHandle)
+                    }
 
+                    context("when the DAO returns an empty list") {
+
+                        beforeTest {
+                            every { mockTodoDao.getAllTodos() } returns flowOf(emptyList())
+
+
+                            runTest(testDispatcher.scheduler) {
+
+                                viewModel.loadTodoItems()
+
+                                advanceUntilIdle()
+
+                                uiState = viewModel.uiState.first()
+                            }
+                        }
+
+                        it("should show initial loading done") {
+                            uiState.toDoItems.shouldBeEmpty()
+                            uiState.isLoading shouldBe false
+                            uiState.error shouldBe null
+                            uiState.initialLoad shouldBe true
+                        }
+                    }
+
+                    context("when the DAO returns a list of items") {
+                        val todo1 = ToDoItem(title = "Task 1", isComplete = false)
+                        val todo2 = ToDoItem(title = "Task 2", isComplete = true)
+
+                        beforeTest {
+                            every { mockTodoDao.getAllTodos() } returns flowOf(listOf(todo1, todo2))
+
+                            runTest(testDispatcher.scheduler) {
+                                viewModel.loadTodoItems()
+
+                                advanceUntilIdle()
+
+                                uiState = viewModel.uiState.first()
+                            }
+                        }
+
+                        it("should show the items in the UI state") {
+                            uiState.toDoItems shouldBe listOf(todo1, todo2)
+                            uiState.isLoading shouldBe false
+                            uiState.error shouldBe null
+                            uiState.initialLoad shouldBe true
+                        }
+                    }
+                }
+
+                context("when the saved state has data") {
+                    val expectedState = ToDoUIState(toDoItems = listOf(ToDoItem(title = "Task 1", isComplete = false)), isLoading = false, error = null, initialLoad = true)
+
+                    beforeTest {
+                        savedStateHandle[ToDoViewModel.TODO_ITEMS_KEY] = expectedState
+
+                        viewModel = ToDoViewModel(mockTodoDao, savedStateHandle)
 
                         runTest(testDispatcher.scheduler) {
-
-                            viewModel.loadTodoItems()
-
                             advanceUntilIdle()
 
                             uiState = viewModel.uiState.first()
                         }
                     }
 
-                    it("should show initial loading done") {
-                        uiState.toDoItems.shouldBeEmpty()
-                        uiState.isLoading shouldBe false
-                        uiState.error shouldBe null
-                        uiState.initialLoad shouldBe true
-                    }
-                }
-
-                context("when the DAO returns a list of items") {
-                    val todo1 = ToDoItem(title = "Task 1", isComplete = false)
-                    val todo2 = ToDoItem(title = "Task 2", isComplete = true)
-
-                    beforeTest {
-                        every { mockTodoDao.getAllTodos() } returns flowOf(listOf(todo1, todo2))
-
-                        runTest(testDispatcher.scheduler) {
-                            viewModel.loadTodoItems()
-
-                            advanceUntilIdle()
-
-                            uiState = viewModel.uiState.first()
-                        }
-                    }
-
-                    it("should show the items in the UI state") {
-                        uiState.toDoItems shouldBe listOf(todo1, todo2)
-                        uiState.isLoading shouldBe false
-                        uiState.error shouldBe null
+                    it("should have the saved state data") {
+                        uiState.toDoItems shouldBe expectedState.toDoItems
+                        uiState.isLoading shouldBe expectedState.isLoading
+                        uiState.error shouldBe expectedState.error
                         uiState.initialLoad shouldBe true
                     }
                 }

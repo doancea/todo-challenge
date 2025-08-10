@@ -23,7 +23,7 @@ data class ToDoUIState(
 
 class ToDoViewModel(private val todoDao: TodoDao, private val savedStateHandle: SavedStateHandle) : ViewModel() {
     companion object {
-        private const val TODO_ITEMS_KEY = "todoItemsStateFlow" // Different key for clarity
+        const val TODO_ITEMS_KEY = "todoItemsStateFlow" // Different key for clarity
     }
 
     private val _uiState = MutableStateFlow(
