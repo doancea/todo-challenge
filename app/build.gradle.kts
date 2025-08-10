@@ -20,6 +20,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true // Optional: if your unit tests need Android resources (e.g., via Robolectric)
+            // This enables the JUnit Platform (JUnit 5) for unit tests
+        }
+    }
+
+    tasks.withType<Test> {
+        useJUnitPlatform()
+    }
+
     buildFeatures {
         compose = true
     }
@@ -62,4 +73,16 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
+
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.koin.test)         // Core Koin testing utilities
+    testImplementation(libs.koin.test.junit5) // JUnit Jupiter API (annotations, assertions)
+    testImplementation(libs.kotest.runner.junit5)  // Kotest JUnit5 Runner (recommended for IDE integration)
+    testImplementation(libs.kotest.assertions.core) // Core Kotest assertions library
+    testImplementation(libs.kotest.property)
+    testImplementation(libs.mockk)                  // MockK core library
+    testImplementation(libs.mockk.agent)
+
+    testRuntimeOnly(libs.junit.jupiter.engine)
 }
+
