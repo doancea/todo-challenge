@@ -5,8 +5,6 @@ import android.os.Parcelable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kinsa.challenge.todo.TODOITemFetcher
-import com.kinsa.challenge.todo.TODOItemFetcherImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,19 +68,16 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
 //        _uiState.value.todoItems
 //    }
 
-    fun updateTodoItemCompletionStatus(index: Int, item: TODOItem) {
-        val currentList = _uiState.value.todoItems
+    fun toggleTodoItemCompletionStatus(index: Int, item: TODOItem) {
+        val todoList = _uiState.value.todoItems.toMutableList()
 
-        val tempList = currentList.toMutableList()
+        val updatedItem = item.copy(isComplete = !item.isComplete)
+        todoList[index] = updatedItem
 
-        val itemToUpdate: TODOItem = tempList[index]
-        val updatedItem = itemToUpdate.copy(isComplete = !itemToUpdate.isComplete)
-        tempList[index] = updatedItem
-
-        if(index < currentList.count()) {
+        if(index < todoList.count()) {
             _uiState.update { currentState ->
                 currentState.copy(
-                    todoItems = tempList
+                    todoItems = todoList
                 )
             }
         }

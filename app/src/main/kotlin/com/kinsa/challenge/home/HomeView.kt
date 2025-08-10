@@ -61,7 +61,7 @@ fun HomeView(homeViewModel: HomeViewModel = viewModel()) {
                     val todoItem = todoItems[itemIndex]
                     TodoItemRow(
                         item = todoItem,
-                        onItemClicked = { homeViewModel.updateTodoItemCompletionStatus(itemIndex, todoItem) }
+                        onItemClicked = { homeViewModel.toggleTodoItemCompletionStatus(itemIndex, todoItem) }
                     )
                 }
             }
