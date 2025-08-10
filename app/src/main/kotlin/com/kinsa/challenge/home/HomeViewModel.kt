@@ -1,53 +1,90 @@
 package com.kinsa.challenge.home
 
 import TODOItem
-import androidx.compose.animation.core.copy
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import android.os.Parcelable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.map
+import androidx.lifecycle.viewModelScope
+import com.kinsa.challenge.todo.TODOITemFetcher
+import com.kinsa.challenge.todo.TODOItemFetcherImpl
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.parcelize.Parcelize
+import kotlin.collections.emptyList
 
-class HomeViewModel(private val todoItemFetcher: TODOITemFetcher = TODOItemFetcherImpl()) : ViewModel() {
+@Parcelize
+data class ToDoUIState(
+    val todoItems: List<TODOItem> = emptyList(),
+    val initialLoad: Boolean = false,
+    val isLoading: Boolean = false,
+    val error: String? = null
+): Parcelable
 
-    // Private MutableLiveData that can be modified within the ViewModel
-    private val _todoItems = MutableLiveData<List<TODOItem>>()
+class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
+    companion object {
+        private const val TODO_ITEMS_KEY = "todoItemsStateFlow" // Different key for clarity
+    }
 
-    // Public LiveData that is exposed to the UI and cannot be modified externally
-    val todoItems: LiveData<List<TODOItem>> = _todoItems
+    private val _uiState = MutableStateFlow(
+        savedStateHandle.get<ToDoUIState>(TODO_ITEMS_KEY) ?: ToDoUIState(isLoading = true)
+    )
+
+    val uiState: StateFlow<ToDoUIState> = _uiState.asStateFlow()
 
     init {
-        loadTodoItems()
+        // Persist state to SavedStateHandle whenever it changes
+        viewModelScope.launch {
+            _uiState.collect { currentState ->
+                savedStateHandle[TODO_ITEMS_KEY] = currentState
+            }
+        }
     }
 
-    private fun loadTodoItems() {
+    fun loadTodoItems() {
+
         // This is where you would typically fetch data from a repository, database, or network
         // For now, let's use some sample data
-        val sampleItems = listOf(
-            TODOItem("Buy groceries"),
-            TODOItem("Finish Compose tutorial", isComplete = true),
-            TODOItem("Walk the dog")
-        )
-        _todoItems.value = sampleItems
+        if(!_uiState.value.initialLoad) {
+            val sampleItems = listOf(
+                TODOItem("Buy groceries"),
+                TODOItem("Finish Compose tutorial", isComplete = true),
+                TODOItem("Walk the dog")
+            )
+            _uiState.update { currentState ->
+                currentState.copy(
+                    todoItems = sampleItems,
+                    isLoading = false,
+                    initialLoad = true
+                )
+            }
+        }
     }
 
-    // Example function to add a new TODO item (you can expand on this)
-    fun addTodoItem(title: String) {
-        val currentList = _todoItems.value ?: emptyList()
-        val newItem = TODOItem(title)
-        _todoItems.value = currentList + newItem
-    }
+    // Example function to add a new
+//    fun addTodoItem(title: String) {
+//        val currentList = _uiState.value
+//        val newItem = TODOItem(title)
+//        _uiState.value.todoItems
+//    }
 
-    fun toggleTodoItemCompletion(index: Int) {
-        val currentList = _todoItems.value ?: emptyList()
+    fun updateTodoItemCompletionStatus(index: Int, item: TODOItem) {
+        val currentList = _uiState.value.todoItems
+
+        val tempList = currentList.toMutableList()
+
+        val itemToUpdate: TODOItem = tempList[index]
+        val updatedItem = itemToUpdate.copy(isComplete = !itemToUpdate.isComplete)
+        tempList[index] = updatedItem
 
         if(index < currentList.count()) {
-            val tempList = currentList.toMutableList()
-
-            val itemToUpdate: TODOItem = tempList[index]
-            val newItem = TODOItem(itemToUpdate.title, !itemToUpdate.isComplete)
-            tempList[index] = newItem
-
-            _todoItems.value = tempList
+            _uiState.update { currentState ->
+                currentState.copy(
+                    todoItems = tempList
+                )
+            }
         }
 
         //TODO: Throw? Log error in analytics

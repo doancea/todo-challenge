@@ -1,4 +1,4 @@
-package com.kinsa.challenge.home
+package com.kinsa.challenge.todo
 
 import TODOItem
 
@@ -8,6 +8,6 @@ interface TODOITemFetcher {
 
 class TODOItemFetcherImpl: TODOITemFetcher {
     override fun fetchItems(): List<TODOItem> {
-        return emptyList()//TODO:
+        return emptyList()
     }
 }
