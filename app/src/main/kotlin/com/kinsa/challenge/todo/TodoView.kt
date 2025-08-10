@@ -22,30 +22,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kinsa.challenge.home.HomeViewModel
+import com.kinsa.challenge.todo.ToDoViewModel
+import com.kinsa.challenge.todo.ToDoItem
 import kotlinx.coroutines.flow.filter
-
-// Import your HomeViewModel and TODOItem
-// import your.package.name.home.data.TODOItem // If in a different package
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(viewModel: ToDoViewModel = koinViewModel()) {
     HomeView(viewModel)
 }
 
 
 @Composable
-fun HomeView(homeViewModel: HomeViewModel = viewModel()) {
+fun HomeView(toDoViewModel: ToDoViewModel = viewModel()) {
     // Observe the LiveData and convert it to a State object
     // The `initial` value is used before the LiveData emits its first value.
-    val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by toDoViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         snapshotFlow { uiState }
             .filter {
-                !it.isLoading && (it.todoItems.isNotEmpty() || it.error != null)
+                !it.isLoading && (it.toDoItems.isNotEmpty() || it.error != null)
             }
-            .run { homeViewModel.loadTodoItems() }
+            .run { toDoViewModel.loadTodoItems() }
     }
 
     Column(
@@ -55,9 +54,9 @@ fun HomeView(homeViewModel: HomeViewModel = viewModel()) {
     ) {
         Text("TODO List", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
 
-        val todoItems = uiState.todoItems
+        val todoItems = uiState.toDoItems
 
-        AddToDoItemElement(homeViewModel)
+        AddToDoItemElement(toDoViewModel)
         if (todoItems.isEmpty()) {
             Text("No TODO items yet!")
         } else {
@@ -67,7 +66,7 @@ fun HomeView(homeViewModel: HomeViewModel = viewModel()) {
                     val todoItem = todoItems[itemIndex]
                     TodoItemRow(
                         item = todoItem,
-                        onItemClicked = { homeViewModel.toggleTodoItemCompletionStatus(itemIndex, todoItem) }
+                        onItemClicked = { toDoViewModel.toggleTodoItemCompletionStatus(itemIndex, todoItem) }
                     )
                 }
             }
@@ -76,7 +75,7 @@ fun HomeView(homeViewModel: HomeViewModel = viewModel()) {
 }
 
 @Composable
-private fun AddToDoItemElement(homeViewModel: HomeViewModel) {
+private fun AddToDoItemElement(toDoViewModel: ToDoViewModel) {
     var newTodoItemTitle by rememberSaveable { mutableStateOf("")}
 
     Row(
@@ -96,7 +95,7 @@ private fun AddToDoItemElement(homeViewModel: HomeViewModel) {
         Button(
             onClick = {
                 if (newTodoItemTitle.isNotBlank()) {
-                    homeViewModel.addTodoItem(newTodoItemTitle)
+                    toDoViewModel.addTodoItem(newTodoItemTitle)
                     newTodoItemTitle = "" // Clear the input field after adding
                 }
             },
@@ -108,7 +107,7 @@ private fun AddToDoItemElement(homeViewModel: HomeViewModel) {
 }
 
 @Composable
-fun TodoItemRow(item: TODOItem, onItemClicked: () -> Unit) {
+fun TodoItemRow(item: ToDoItem, onItemClicked: () -> Unit) {
     Row(
         modifier = Modifier.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
