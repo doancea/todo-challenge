@@ -70,17 +70,23 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+
 
     debugImplementation(libs.androidx.compose.uiTooling)
     implementation(libs.androidx.compose.uiToolingPreview)
 
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.junit.jupiter)
     testImplementation(libs.junit.jupiter.api)
-    testImplementation(libs.koin.test)         // Core Koin testing utilities
-    testImplementation(libs.koin.test.junit5) // JUnit Jupiter API (annotations, assertions)
-    testImplementation(libs.kotest.runner.junit5)  // Kotest JUnit5 Runner (recommended for IDE integration)
-    testImplementation(libs.kotest.assertions.core) // Core Kotest assertions library
+    testImplementation(libs.koin.test)
+    testImplementation(libs.koin.test.junit5)
+    testImplementation(libs.kotest.koin)
+    testImplementation(libs.kotest.runner.junit5)
+    testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
-    testImplementation(libs.mockk)                  // MockK core library
+    testImplementation(libs.mockk)
     testImplementation(libs.mockk.agent)
 
     testRuntimeOnly(libs.junit.jupiter.engine)

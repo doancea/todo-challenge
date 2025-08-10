@@ -17,8 +17,10 @@ roomKtx = "2.7.2"
 koin = "4.1.0"
 ksp = "2.2.0-2.0.2" # Or the latest version of KSP
 junitJupiter = "5.13.4"
-kotest = "5.9.1"
+kotest = "6.0.0.M15"
 mockk = "1.14.5"
+junitJupiterVersion = "5.8.1"
+kotlinxCoroutines = "1.8.0"
 
 [libraries]
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -52,9 +54,16 @@ koin-test-junit5 = { group = "io.insert-koin", name = "koin-test-junit5", versio
 kotest-runner-junit5 = { group = "io.kotest", name = "kotest-runner-junit5-jvm", version.ref = "kotest" }
 kotest-assertions-core = { group = "io.kotest", name = "kotest-assertions-core-jvm", version.ref = "kotest" }
 kotest-property = { group = "io.kotest", name = "kotest-property-jvm", version.ref = "kotest" }
+kotest-koin = { group = "io.kotest", name = "kotest-extensions-koin", version.ref = "kotest" }
+
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+
 
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junitJupiterVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

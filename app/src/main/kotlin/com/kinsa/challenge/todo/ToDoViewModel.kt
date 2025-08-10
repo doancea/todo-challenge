@@ -26,7 +26,6 @@ class ToDoViewModel(private val todoDao: TodoDao, private val savedStateHandle: 
         private const val TODO_ITEMS_KEY = "todoItemsStateFlow" // Different key for clarity
     }
 
-
     private val _uiState = MutableStateFlow(
         savedStateHandle.get<ToDoUIState>(TODO_ITEMS_KEY) ?: ToDoUIState(isLoading = true)
     )
