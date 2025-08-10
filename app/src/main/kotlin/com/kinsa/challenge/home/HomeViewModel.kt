@@ -61,12 +61,16 @@ class HomeViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel(
         }
     }
 
-    // Example function to add a new
-//    fun addTodoItem(title: String) {
-//        val currentList = _uiState.value
-//        val newItem = TODOItem(title)
-//        _uiState.value.todoItems
-//    }
+    fun addTodoItem(title: String) {
+        val currentList = _uiState.value.todoItems.toMutableList()
+        val newItem = TODOItem(title)
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                todoItems = currentList + newItem
+            )
+        }
+    }
 
     fun toggleTodoItemCompletionStatus(index: Int, item: TODOItem) {
         val todoList = _uiState.value.todoItems.toMutableList()
