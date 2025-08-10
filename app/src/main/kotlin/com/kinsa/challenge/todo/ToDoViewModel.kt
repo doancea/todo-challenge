@@ -73,19 +73,8 @@ class ToDoViewModel(private val todoDao: TodoDao, private val savedStateHandle: 
     }
 
     fun toggleTodoItemCompletionStatus(index: Int, item: ToDoItem) {
-        val todoList = _uiState.value.toDoItems.toMutableList()
-
-        val updatedItem = item.copy(isComplete = !item.isComplete)
-        todoList[index] = updatedItem
-
-        if(index < todoList.count()) {
-            _uiState.update { currentState ->
-                currentState.copy(
-                    toDoItems = todoList
-                )
-            }
+        viewModelScope.launch {
+            todoDao.updateTodo(item.copy(isComplete = !item.isComplete))
         }
-
-        //TODO: Throw? Log error in analytics
     }
 }
