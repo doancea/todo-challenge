@@ -11,13 +11,16 @@ import io.mockk.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import net.bytebuddy.matcher.ElementMatchers.any
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.module.dsl.viewModel
@@ -36,7 +39,6 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
         viewModel { (handle: SavedStateHandle) -> ToDoViewModel(get(), handle) }
     }
 
-//    override val extensions: List<Extension> = super.extensions + KoinExtension(testModule)
     private val testDispatcher = StandardTestDispatcher()
 
     init {
@@ -65,10 +67,10 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
 
             context("loading the initial list") {
                 lateinit var uiState: ToDoUIState
+                val mockTodoDao = declareMock<TodoDao>()
 
                 beforeTest {
                     savedStateHandle = SavedStateHandle()
-                    mockTodoDao = declareMock<TodoDao>()
                 }
 
                 context("when there is no prior saved state data") {
@@ -98,6 +100,24 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
                             uiState.isLoading shouldBe false
                             uiState.error shouldBe null
                             uiState.initialLoad shouldBe true
+                        }
+
+                        context("when an item is added to the list") {
+                            val newTodoTitle = "New Task"
+
+                            beforeEach {
+                                runTest(testDispatcher.scheduler) {
+                                    coJustRun { mockTodoDao.insertTodo(any()) }
+
+                                    viewModel.addTodoItem(newTodoTitle)
+                                }
+                            }
+
+                            it("should write the item to the DAO") {
+                                coVerify(exactly = 1) {
+                                    mockTodoDao.insertTodo(match { it.title == newTodoTitle && !it.isComplete })
+                                }
+                            }
                         }
                     }
 
@@ -152,57 +172,3 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
         }
     }
 }
-//
-//
-//
-//                    the("does the stuff") {
-//                        val uiState = viewModel.uiState.first()
-//                        uiState.todoItems.shouldBeEmpty()
-//                        uiState.isLoading shouldBe false
-//                        uiState.error shouldBe null
-//                    }
-
-
-//        Given("the ToDoViewModel managed by Koin") {
-//            When("it's initialized and the (mocked) DAO returns an empty list") {
-//                // Declare and configure the mock *before* the ViewModel is injected/created by Koin.
-//                mockTodoDao = declareMock<TodoDao> {
-//                    // This block is optional if you just need a standard mock.
-//                    // It allows for specific stubbing when the mock is declared for Koin.
-//
-//                }
-//
-//                // `viewModel` is now injected by Koin using the mockTodoDao
-//
-//                Then("the uiState should reflect no items and not loading") {
-//                    val uiState = viewModel.uiState.first() // viewModel instance is from Koin
-//    //                uiState.todoItems.shouldBeEmpty()
-//                    uiState.isLoading shouldBe false
-//                    uiState.error shouldBe null
-//
-//                    coVerify(exactly = 1) { mockTodoDao.getAllTodos() }
-//                }
-//            }
-//
-//            When("addTodoItem is called on the Koin-managed ViewModel") {
-//                // Re-declare or re-stub the mock if behavior needs to change for this specific "When" block
-//                // or ensure the existing mock is suitable.
-//                mockTodoDao = declareMock<TodoDao> {
-//                    every { getAllTodos() } returns flowOf(emptyList()) // Initial state for this test
-//                    coEvery { insertTodo(any()) } just Runs
-//                }
-//
-//                val newTodoTitle = "New Task via Koin"
-//                viewModel.addTodoItem(newTodoTitle) // viewModel instance is from Koin
-//
-//
-//                Then("it should use the Koin-injected mock DAO to insert") {
-//                    coVerify(exactly = 1) {
-//                        mockTodoDao.insertTodo(match { it.title == newTodoTitle && !it.isComplete })
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}
-
