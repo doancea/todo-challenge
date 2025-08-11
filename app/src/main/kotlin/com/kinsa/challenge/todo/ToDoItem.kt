@@ -2,7 +2,6 @@ package com.kinsa.challenge.todo
 import android.os.Parcelable
 import androidx.room.Dao
 import androidx.room.Delete
-import kotlinx.parcelize.Parcelize
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -10,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.parcelize.Parcelize
 
 @Parcelize
 @Entity(tableName = "todo_items")

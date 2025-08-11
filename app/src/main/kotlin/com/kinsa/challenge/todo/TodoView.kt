@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kinsa.challenge.todo.ToDoViewModel
 import com.kinsa.challenge.todo.ToDoItem
+import com.kinsa.challenge.todo.ToDoViewModel
 import kotlinx.coroutines.flow.filter
 import org.koin.androidx.compose.koinViewModel
 

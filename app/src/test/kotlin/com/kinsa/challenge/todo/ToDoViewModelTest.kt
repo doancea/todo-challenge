@@ -1,39 +1,29 @@
 package com.kinsa.challenge.todo
 
 import androidx.lifecycle.SavedStateHandle
-import io.kotest.core.extensions.Extension
-import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.koin.KoinExtension
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.sequences.contain
-import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
-import io.mockk.*
+import io.mockk.coJustRun
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockkClass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.bytebuddy.matcher.ElementMatchers.any
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.module.dsl.viewModel
-import org.koin.core.parameter.parametersOf
-import org.koin.dsl.module // Koin's module DSL
+import org.koin.dsl.module
 import org.koin.test.KoinTest
-import org.koin.test.inject // Lazy inject Koin components
 import org.koin.test.mock.MockProvider
-import org.koin.test.mock.declareMock // Declare a mock for a Koin definition
-import kotlin.test.expect
+import org.koin.test.mock.declareMock
 
 @ExperimentalCoroutinesApi
 class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
@@ -45,7 +35,6 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
     private val testDispatcher = StandardTestDispatcher()
 
     init {
-        lateinit var mockTodoDao: TodoDao
         lateinit var savedStateHandle: SavedStateHandle
         lateinit var viewModel: ToDoViewModel
 
