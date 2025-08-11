@@ -6,6 +6,8 @@ import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.koin.KoinExtension
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.sequences.contain
+import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.mockk.*
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -122,8 +125,8 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
                     }
 
                     context("when the DAO returns a list of items") {
-                        val todo1 = ToDoItem(title = "Task 1", isComplete = false)
-                        val todo2 = ToDoItem(title = "Task 2", isComplete = true)
+                        val todo1 = ToDoItem(title = "Task 1", isComplete = true)
+                        val todo2 = ToDoItem(title = "Task 2", isComplete = false)
 
                         beforeTest {
                             every { mockTodoDao.getAllTodos() } returns flowOf(listOf(todo1, todo2))
@@ -142,6 +145,25 @@ class ToDoViewModelKoinTest : DescribeSpec(), KoinTest {
                             uiState.isLoading shouldBe false
                             uiState.error shouldBe null
                             uiState.initialLoad shouldBe true
+                        }
+
+                        context("when an item is toggled") {
+                            beforeTest {
+                                runTest(testDispatcher.scheduler) {
+
+                                    coJustRun { mockTodoDao.updateTodo(any()) }
+
+                                    viewModel.toggleTodoItemCompletionStatus(1, todo2)
+
+                                    advanceUntilIdle()
+                                }
+                            }
+
+                            it("should update the item in the DAO") {
+                                coVerify(exactly = 1) {
+                                    mockTodoDao.updateTodo( match { it.title == todo2.title && it.isComplete  } )
+                                }
+                            }
                         }
                     }
                 }
